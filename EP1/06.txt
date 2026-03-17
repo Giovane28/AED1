@@ -1,0 +1,78 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <malloc.h>
+#include <stdbool.h>
+
+char* nroUSP1() {
+    return("17017650");
+}
+
+char* nroUSP2() {
+    return("17015151");
+}
+
+int grupo() {
+    return 6;
+}
+
+// elemento da lista
+typedef struct estr {
+        int chave;
+        struct estr* prox;
+} NO;
+
+// lista
+typedef struct {
+	NO* inicio;
+} LISTA;
+
+// funcao principal
+void separar(LISTA* l1, LISTA* l2);
+
+void estender (LISTA* l1, NO* uniao) {
+    NO* p = l1->inicio;
+    NO* ant = NULL;
+    NO* aux;
+
+    // Laço para inverter a ordem dos ponteiros em l1 (prox recebe ant)
+    while (p != uniao) {
+        aux = p->prox;
+        p->prox = ant;
+        ant = p;
+        p = aux;
+    }
+
+    uniao->prox = ant; // Ponteiro prox do ponto de união recebe o último elemento da lista 1 até chegar na união
+}
+
+// Função para obter o ponto de união
+NO* pontoUniao (LISTA* l1, LISTA* l2) {
+    NO* p1 = l1->inicio;
+    NO* p2 = l2->inicio;
+
+    while (p1) {
+        p2 = l2->inicio;
+        while (p2) {
+            if (p1 == p2) return p1;
+            p2 = p2->prox;
+        }
+        p1 = p1->prox;
+    }
+
+    return NULL;
+}
+
+void separar(LISTA* l1, LISTA* l2) {
+    if (!l1->inicio || !l2->inicio) return; // Listas vazias
+
+    NO* uniao = pontoUniao(l1, l2); // Obter ponto de união
+    if (!uniao) return; // Lista sem ponto de uniao
+
+    NO* depois = uniao->prox; // Guardar o nó posterior ao ponto de união
+
+    estender(l1, uniao); // Estende a l2 percorrendo a l1 inversamente
+
+    l1->inicio = depois; // Define o início da l1 no nó posterior ao ponto de união
+
+	return;
+}
